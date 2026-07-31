@@ -37,17 +37,24 @@ stem 热图 ── 阈值/连通域/近邻合并 ──► 语义中心点
 详细统计位于
 [`results/cotton_20260626`](results/cotton_20260626)。
 
-## 外部依赖
+## 代码布局与外部依赖
 
-本仓库不重复分发模型、权重和数据，需要准备：
+仓库已经包含本项目使用的全部源码：
+
+- `tools/`：ROS bag 导出、语义中心导出和在线 TAP 跟踪主程序。
+- `experiments/`：固定点、动态角点管理和 detector checkpoint 探测程序。
+- `third_party/tapnet/`：完整 TAPNet/BootsTAPIR 源码、配置、Colab 和许可证。
+- `third_party/stem_localization/`：杂草/植株中心项目的训练、测试和模型源码，
+  包括当前机器上的本地修改。
+
+第三方源码版本见 [`SOURCE_VERSIONS.md`](SOURCE_VERSIONS.md)。
+
+由于 GitHub 普通 Git 单文件上限为 100 MB，本仓库不分发 bag、数据集、生成
+视频和模型权重。运行前仍需准备：
 
 1. ROS Noetic，以及 `rosbag`、`cv_bridge`。
-2. [TAPNet/BootsTAPIR](https://github.com/google-deepmind/tapnet)，并安装其
-   Python 包。
-3. `Real-Time-Crop-Recognition-and-Stem-Localization` 项目和训练好的
-   `modelstem3` 权重目录。
-4. causal BootsTAPIR 权重
-   `causal_bootstapir_checkpoint.pt`。
+2. stem detector 的 `modelstem3` 权重目录。
+3. causal BootsTAPIR 权重 `causal_bootstapir_checkpoint.pt`。
 
 本次验证使用两个独立 Conda 环境：
 
@@ -57,7 +64,11 @@ stem 热图 ── 阈值/连通域/近邻合并 ──► 语义中心点
 依赖清单分别见
 [`requirements-detector.txt`](requirements-detector.txt) 和
 [`requirements-tap.txt`](requirements-tap.txt)。GPU 版 PyTorch 请按本机
-CUDA 驱动安装，随后在 TAPNet 源码目录执行 `pip install -e .`。
+CUDA 驱动安装，随后执行：
+
+```bash
+conda run -n TAP pip install -e third_party/tapnet
+```
 
 ## 运行
 
@@ -80,7 +91,7 @@ ROS Python 包不兼容的解释器。
 ```bash
 conda run -n ZYS python tools/export_stem_detections.py \
   --frames output/sequence/frames_center_crop_256.npy \
-  --model-dir /path/to/Real-Time-Crop-Recognition-and-Stem-Localization/modelstem3 \
+  --model-dir /path/to/modelstem3 \
   --output-dir output/sequence/stem_detector \
   --threshold 0.78 \
   --merge-radius 16

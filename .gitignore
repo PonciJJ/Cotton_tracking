@@ -15,7 +15,17 @@ checkpoints/
 *.pt
 *.pth
 
-# Local third-party repositories and environments
-third_party/
+# Vendored source build products and local model/data directories
+third_party/tapnet/build/
+third_party/tapnet/checkpoints/
+third_party/tapnet/*.egg-info/
+third_party/stem_localization/dataset/
+third_party/stem_localization/logs*/
+third_party/stem_localization/model*/
+third_party/stem_localization/result*/
+third_party/stem_localization/test/
+third_party/stem_localization/*.zip
+
+# Local environments
 .venv/
 .conda/
