@@ -16,9 +16,9 @@ checkpoints/
 *.pth
 
 # Vendored source build products and local model/data directories
-third_party/tapnet/build/
-third_party/tapnet/checkpoints/
-third_party/tapnet/*.egg-info/
+third_party/tracking_backend/build/
+third_party/tracking_backend/checkpoints/
+third_party/tracking_backend/*.egg-info/
 third_party/stem_localization/dataset/
 third_party/stem_localization/logs*/
 third_party/stem_localization/model*/

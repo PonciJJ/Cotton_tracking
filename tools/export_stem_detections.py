@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the TensorFlow stem localizer and export semantic centers for TAP."""
+"""Run the TensorFlow center localizer and export semantic center points."""
 
 import argparse
 import json
@@ -50,7 +50,7 @@ def main():
   tf.compat.v1.disable_eager_execution()
   args.output_dir.mkdir(parents=True, exist_ok=True)
   frames = np.load(args.frames, mmap_mode="r")
-  frame_count, tap_height, tap_width = frames.shape[:3]
+  frame_count, output_height, output_width = frames.shape[:3]
   checkpoint = args.model_dir / "model.ckpt"
 
   saver = tf.compat.v1.train.import_meta_graph(
@@ -67,7 +67,7 @@ def main():
       str(args.output_dir / "stem_detections.mp4"),
       cv2.VideoWriter_fourcc(*"mp4v"),
       29.917818546,
-      (tap_width * 2, tap_height * 2),
+      (output_width * 2, output_height * 2),
   )
   start = time.perf_counter()
   with tf.compat.v1.Session(config=config) as session:
@@ -106,23 +106,23 @@ def main():
         )
         canvas = cv2.resize(
             canvas,
-            (tap_width * 2, tap_height * 2),
+            (output_width * 2, output_height * 2),
             interpolation=cv2.INTER_LINEAR,
         )
         for x, y, score, area in centers_model:
-          tap_x = x / 400.0 * tap_width
-          tap_y = y / 300.0 * tap_height
+          output_x = x / 400.0 * output_width
+          output_y = y / 300.0 * output_height
           frame_detections.append(
               {
-                  "x": float(tap_x),
-                  "y": float(tap_y),
+                  "x": float(output_x),
+                  "y": float(output_y),
                   "score": float(score),
                   "area": int(area),
               }
           )
           cv2.circle(
               canvas,
-              (int(round(tap_x * 2)), int(round(tap_y * 2))),
+              (int(round(output_x * 2)), int(round(output_y * 2))),
               8,
               (0, 0, 255),
               2,

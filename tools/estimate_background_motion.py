@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Estimate camera motion from static-background TAP trajectories."""
+"""Estimate camera motion from static-background point trajectories."""
 
 import argparse
 import json

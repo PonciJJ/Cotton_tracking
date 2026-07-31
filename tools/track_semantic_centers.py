@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Track stem-center detections with causal BootsTAPIR."""
+"""Track semantic center detections with the causal point-tracking backend."""
 
 import argparse
 import json
@@ -19,7 +19,7 @@ def preprocess(frame):
   return frame.float() / 255.0 * 2.0 - 1.0
 
 
-def tap_visible(occlusion, expected_dist):
+def tracker_visible(occlusion, expected_dist):
   return (
       (1.0 - torch.sigmoid(occlusion))
       * (1.0 - torch.sigmoid(expected_dist))
@@ -129,7 +129,7 @@ def main():
       else 30.0
   )
   scale = 2
-  video_path = args.output_dir / "stem_tap_tracks.mp4"
+  video_path = args.output_dir / "semantic_tracks.mp4"
   writer = cv2.VideoWriter(
       str(video_path),
       cv2.VideoWriter_fourcc(*"mp4v"),
@@ -226,7 +226,7 @@ def main():
     )
     causal_state = output.pop("causal_context")
     current_xy = output["tracks"][-1][0, :, 0].cpu().numpy()
-    raw_visible = tap_visible(
+    raw_visible = tracker_visible(
         output["occlusion"][-1][0, :, 0],
         output["expected_dist"][-1][0, :, 0],
     ).cpu().numpy()
@@ -313,7 +313,7 @@ def main():
   elapsed = time.perf_counter() - start_time
   writer.release()
   np.savez_compressed(
-      args.output_dir / "stem_tap_tracks.npz",
+      args.output_dir / "semantic_tracks.npz",
       tracks=tracks,
       visibles=visibles,
       track_ids=track_ids,
@@ -329,7 +329,7 @@ def main():
       "frames": int(frame_count),
       "slots": int(args.slots),
       "detector_observations": int(sum(map(len, detections))),
-      "unique_tap_tracks_created": int(next_track_id),
+      "unique_tracks_created": int(next_track_id),
       "detector_observations_matched_to_existing_tracks": int(
           matched_detection_count
       ),
@@ -339,7 +339,7 @@ def main():
       "frames_with_detector_output_fraction": float(
           np.mean(np.asarray([len(items) for items in detections]) > 0)
       ),
-      "frames_with_visible_tap_track_fraction": float(
+      "frames_with_visible_track_fraction": float(
           np.mean(visible_count > 0)
       ),
       "mean_visible_tracks": float(visible_count.mean()),

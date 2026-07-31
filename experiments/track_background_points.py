@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Online BootsTAPIR with SLAM-style dynamic point management."""
+"""Online background tracking with dynamic point management."""
 
 import argparse
 import json
@@ -35,7 +35,7 @@ def preprocess(frame):
   return frame.float() / 255.0 * 2.0 - 1.0
 
 
-def tap_visible(occlusion, expected_dist):
+def tracker_visible(occlusion, expected_dist):
   return (
       (1.0 - torch.sigmoid(occlusion))
       * (1.0 - torch.sigmoid(expected_dist))
@@ -221,7 +221,7 @@ def main():
   )
   scale = 2
   writer = cv2.VideoWriter(
-      str(args.output_dir / "tap_dynamic_tracks.mp4"),
+      str(args.output_dir / "background_tracks.mp4"),
       cv2.VideoWriter_fourcc(*"mp4v"),
       fps,
       (width * scale, height * scale),
@@ -305,7 +305,7 @@ def main():
     )
     causal_state = output.pop("causal_context")
     current_xy = output["tracks"][-1][0, :, 0].cpu().numpy()
-    raw_visible = tap_visible(
+    raw_visible = tracker_visible(
         output["occlusion"][-1][0, :, 0],
         output["expected_dist"][-1][0, :, 0],
     ).cpu().numpy()
@@ -379,7 +379,7 @@ def main():
   elapsed = time.perf_counter() - start_time
   writer.release()
   np.savez_compressed(
-      args.output_dir / "tap_dynamic_tracks.npz",
+      args.output_dir / "background_tracks.npz",
       tracks=tracks,
       visibles=visibles,
       track_ids=track_ids,

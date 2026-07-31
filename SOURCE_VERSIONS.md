@@ -11,7 +11,7 @@ and nested Git metadata.
 - Local source state was clean; only the untracked `checkpoints/` directory was
   excluded.
 - The upstream Apache-2.0 `LICENSE` and `CONTRIBUTING.md` are retained under
-  `third_party/tapnet/`.
+  `third_party/tracking_backend/`.
 
 ## Real-Time-Crop-Recognition-and-Stem-Localization
 

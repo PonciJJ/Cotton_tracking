@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run causal BootsTAPIR on frames extracted from the cotton ROS bag."""
+"""Run the causal point tracker on a fixed set of query points."""
 
 import argparse
 import json
@@ -92,7 +92,7 @@ def main():
   args = parse_args()
   args.output_dir.mkdir(parents=True, exist_ok=True)
   if not torch.cuda.is_available():
-    raise RuntimeError("CUDA is not available in the TAP environment.")
+    raise RuntimeError("CUDA is not available in the tracking environment.")
 
   frames = np.load(args.frames, mmap_mode="r")
   timestamps = np.load(args.timestamps)
@@ -130,7 +130,7 @@ def main():
       if frame_count > 1
       else 30.0
   )
-  video_path = args.output_dir / "tap_tracks.mp4"
+  video_path = args.output_dir / "fixed_point_tracks.mp4"
   writer = cv2.VideoWriter(
       str(video_path),
       cv2.VideoWriter_fourcc(*"mp4v"),
@@ -249,7 +249,7 @@ def main():
   writer.release()
 
   np.savez_compressed(
-      args.output_dir / "tap_tracks.npz",
+      args.output_dir / "fixed_point_tracks.npz",
       tracks=tracks,
       visibles=visibles,
       occlusions=occlusions,
