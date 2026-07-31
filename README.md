@@ -42,6 +42,9 @@ stem 热图 ── 阈值/连通域/近邻合并 ──► 语义中心点
 仓库已经包含本项目使用的全部源码：
 
 - `tools/`：ROS bag 导出、语义中心导出和在线 TAP 跟踪主程序。
+- `tools/estimate_background_motion.py`：静态背景 RANSAC 相机运动估计。
+- `tools/predict_leaf_motion.py`：相机补偿后的 Kalman/周期混合预测。
+- `tools/evaluate_center_predictions.py`：人工中心点真值精度评测。
 - `experiments/`：固定点、动态角点管理和 detector checkpoint 探测程序。
 - `third_party/tapnet/`：完整 TAPNet/BootsTAPIR 源码、配置、Colab 和许可证。
 - `third_party/stem_localization/`：杂草/植株中心项目的训练、测试和模型源码，
@@ -127,8 +130,84 @@ conda run -n TAP python tools/run_stem_tap_tracking.py \
 - `track_ids`：持久语义轨迹 ID。
 - `active_counts`、`new_track_counts` 和 `timestamps`。
 
-## 关于叶片摆动预测
+### 4. 用静态背景点估计机器人相机运动
 
-当前轨迹包含机器人相机运动和叶片自身摆动。直接对图像坐标外推会把两种运动
-混在一起。用于风摆预测时，应先利用机器人位姿、视觉里程计或背景单应性消除
-相机运动，再对补偿后的残差轨迹使用 Kalman、周期模型或时序网络预测。
+这里假设环境背景不动、机器人相机在移动。输入为
+`experiments/run_tap_dynamic.py` 产生的非语义背景轨迹：
+
+```bash
+conda run -n TAP python tools/estimate_background_motion.py \
+  --background-tracks output/sequence/background/tap_dynamic_tracks.npz \
+  --output-dir output/sequence/background_motion \
+  --model affine \
+  --ransac-threshold 2.5 \
+  --minimum-points 8
+```
+
+程序使用相邻帧中相同的背景轨迹 ID 建立对应点，通过 RANSAC 去除可能摆动的
+叶片点和错误匹配。默认使用 partial affine；homography 虽然离线重投影误差
+略低，但在线外推透视参数更容易放大误差。
+
+### 5. 预测背景补偿后的摆动
+
+```bash
+conda run -n TAP python tools/predict_leaf_motion.py \
+  --semantic-tracks output/sequence/stem_tap/stem_tap_tracks.npz \
+  --background-motion output/sequence/background_motion/background_motion.npz \
+  --output-dir output/sequence/leaf_predictions \
+  --horizons 1,3,5,10 \
+  --history-window 30 \
+  --camera-window 3
+```
+
+输出同时包含：
+
+- `online_background`：只按历史相机运动外推，不预测叶片相对运动。
+- `online_kalman`：相机补偿后使用常速度 Kalman。
+- `online_hybrid`：Kalman 与自动频率搜索的周期模型按拟合置信度融合。
+- `oracle_camera_*`：使用真实后续背景变换的离线诊断，仅用于分离相机外推误差，
+  不能作为在线结果。
+
+### 6. 使用人工中心点真值评测
+
+```bash
+conda run -n TAP python tools/evaluate_center_predictions.py \
+  --predictions output/sequence/leaf_predictions/leaf_predictions.npz \
+  --ground-truth annotations/your_centers.csv \
+  --output-dir output/sequence/metrics \
+  --match-mode auto \
+  --maximum-match-distance 50 \
+  --pck-thresholds 5,10,20
+```
+
+支持 CSV、JSON、YOLO 标签目录，以及语义轨迹 NPZ。标注格式说明见
+[`annotations/README.md`](annotations/README.md)。有持久目标 ID 时可直接
+按 ID 评测；只有逐帧中心点时使用匈牙利匹配。输出包括平均/中位/P90 像素
+误差、RMSE、PCK@5/10/20、匹配 precision 和 recall。
+
+## 当前摆动预测回测
+
+下面结果使用 TAP 的未来跟踪位置作伪真值，只能验证算法链路和比较模型，不能
+替代人工标注精度：
+
+| 预测长度 | Online background | Online hybrid | Oracle-camera hybrid |
+| ---: | ---: | ---: | ---: |
+| 1 帧 | 1.42 px | 1.36 px | 1.34 px |
+| 3 帧 | 3.80 px | 2.59 px | 2.48 px |
+| 5 帧 | 5.86 px | 3.85 px | 3.65 px |
+| 10 帧 | 9.65 px | 6.53 px | 5.98 px |
+
+背景 affine RANSAC 在 498 个帧间变换上全部成功，中位内点率 97.9%，中位
+背景重投影误差 0.50 px。完整指标见
+[`results/cotton_20260626`](results/cotton_20260626)。
+
+下图中绿色圆点为未来 TAP 位置，紫色叉为提前 5 帧的在线预测，黄线为误差：
+
+![Five-frame prediction backtest](results/cotton_20260626/prediction_h5_contact_sheet.jpg)
+
+## 方法边界
+
+相机运动已经通过静态背景点从叶片轨迹中分离。在线预测仍需外推机器人未来
+运动，因此机器人突然转向或速度突变时会产生离群误差；`oracle_camera` 指标
+可以量化其中有多少来自相机外推。若后续接入 YOSO-SLAM 的未来短时位姿估计，
+可直接替换在线相机变换预测，而不需要修改叶片摆动模型。

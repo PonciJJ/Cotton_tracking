@@ -1,0 +1,12 @@
+{
+  "frames": 499,
+  "model": "affine",
+  "ransac_threshold_pixels": 2.5,
+  "valid_transform_fraction": 1.0,
+  "fallback_transform_count": 0,
+  "mean_correspondences": 68.04819277108433,
+  "mean_inliers": 65.1726907630522,
+  "median_inlier_ratio": 0.9789450354609929,
+  "median_reprojection_rmse_pixels": 0.4958491623401642,
+  "p90_reprojection_rmse_pixels": 0.7532407641410828
+}

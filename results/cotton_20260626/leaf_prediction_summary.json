@@ -1,0 +1,21 @@
+{
+  "frames": 499,
+  "semantic_track_ids": 104,
+  "horizons_frames": [
+    1,
+    3,
+    5,
+    10
+  ],
+  "prediction_records": 37512,
+  "records_by_method": {
+    "online_background": 6252,
+    "online_hybrid": 6252,
+    "online_kalman": 6252,
+    "oracle_camera_background": 6252,
+    "oracle_camera_hybrid": 6252,
+    "oracle_camera_kalman": 6252
+  },
+  "online_camera_prediction": "median affine motion over the previous 3 frames",
+  "oracle_camera_prediction": "actual future background transforms; offline diagnostic only"
+}
