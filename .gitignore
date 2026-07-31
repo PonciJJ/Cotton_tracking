@@ -1,0 +1,21 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+
+# Raw data and generated arrays/videos
+*.bag
+*.npy
+*.npz
+*.mp4
+output/
+
+# Model files
+checkpoints/
+*.ckpt*
+*.pt
+*.pth
+
+# Local third-party repositories and environments
+third_party/
+.venv/
+.conda/

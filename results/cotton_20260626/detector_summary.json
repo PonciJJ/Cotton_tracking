@@ -1,0 +1,13 @@
+{
+  "frames": 499,
+  "threshold": 0.78,
+  "merge_radius_model_pixels": 16.0,
+  "frames_with_detections": 195,
+  "frames_with_detections_fraction": 0.3907815631262525,
+  "total_detections": 300,
+  "mean_detections_per_frame": 0.6012024048096193,
+  "maximum_detections_in_one_frame": 6,
+  "inference_and_video_seconds": 8.698286645114422,
+  "processing_fps": 57.3676196656814,
+  "model_dir": "modelstem3"
+}

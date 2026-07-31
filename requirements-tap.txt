@@ -1,0 +1,4 @@
+numpy>=1.26,<3
+opencv-python>=4.8
+dm-tree>=0.1.8
+torch==2.5.1

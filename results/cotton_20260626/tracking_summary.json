@@ -1,0 +1,16 @@
+{
+  "frames": 499,
+  "slots": 32,
+  "detector_observations": 300,
+  "unique_tap_tracks_created": 104,
+  "detector_observations_matched_to_existing_tracks": 196,
+  "detector_observations_dropped_no_free_slot": 0,
+  "frames_with_detector_output_fraction": 0.3907815631262525,
+  "frames_with_visible_tap_track_fraction": 0.9038076152304609,
+  "mean_visible_tracks": 3.5871743486973946,
+  "median_visible_tracks": 3.0,
+  "maximum_visible_tracks": 11,
+  "mean_active_tracks": 4.43687374749499,
+  "processing_seconds_including_visualization": 26.155223574023694,
+  "processing_fps_including_visualization": 19.0784069800721
+}
