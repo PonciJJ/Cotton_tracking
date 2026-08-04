@@ -52,6 +52,12 @@ def main():
   tracks = semantic["tracks"]
   visibles = semantic["visibles"].astype(bool)
   track_ids = semantic["track_ids"]
+  coasted = (
+      semantic["coasted"].astype(bool)
+      if "coasted" in semantic.files
+      else np.zeros_like(visibles)
+  )
+  reliable = visibles & ~coasted
   timestamps = semantic["timestamps"].astype(np.float64)
   background = np.load(args.background_motion)
   transforms = background["transforms"].astype(np.float64)
@@ -59,7 +65,7 @@ def main():
 
   observations = defaultdict(list)
   for frame in range(frame_count):
-    for slot in np.flatnonzero(visibles[frame] & (track_ids[frame] >= 0)):
+    for slot in np.flatnonzero(reliable[frame] & (track_ids[frame] >= 0)):
       point = tracks[frame, slot].astype(np.float64)
       if np.all(np.isfinite(point)):
         observations[int(track_ids[frame, slot])].append((frame, point))
@@ -115,7 +121,7 @@ def main():
         future_seconds = float(
             timestamps[target_frame] - timestamps[source_frame]
         )
-        future_time = float(history_times[-1] + future_seconds)
+        future_time = float(timestamps[target_frame])
         kalman_point = kalman_forecast(
             stabilized,
             history_times,
@@ -193,6 +199,8 @@ def main():
       "semantic_track_ids": int(len(observations)),
       "horizons_frames": horizons,
       "prediction_records": int(len(arrays["xy"])),
+      "reliable_observations": int(reliable.sum()),
+      "coasted_observations_excluded_from_history": int(coasted.sum()),
       "records_by_method": {
           str(method): int(count)
           for method, count in zip(methods, method_counts)
